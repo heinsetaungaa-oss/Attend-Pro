@@ -1,0 +1,2153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AttendPro - Student Management</title>
+
+<style>
+:root {
+  --navy:#171b35;
+  --purple:#6569f5;
+  --bg:#f4f6fb;
+  --white:#fff;
+  --text:#252943;
+  --muted:#858ba3;
+  --line:#e9ebf3;
+  --green:#159b62;
+  --red:#df4e5b;
+  --orange:#d58a18;
+  --shadow:0 5px 25px rgba(25,32,70,.06);
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+button,input,select { font:inherit; }
+button { cursor:pointer; }
+
+.sidebar {
+  position:fixed;
+  top:0;left:0;bottom:0;
+  width:245px;
+  background:var(--navy);
+  color:white;
+  padding:25px 17px;
+  z-index:10;
+}
+
+.brand {
+  font-size:23px;
+  font-weight:bold;
+  margin:5px 8px 35px;
+}
+
+.brand span { color:#898cff; }
+
+.nav-label {
+  color:#9298b5;
+  font-size:10px;
+  letter-spacing:2px;
+  margin:15px 12px;
+}
+
+.nav {
+  display:grid;
+  gap:7px;
+}
+
+.nav button {
+  border:0;
+  background:transparent;
+  color:#c2c6da;
+  padding:13px;
+  border-radius:10px;
+  text-align:left;
+  font-size:13px;
+  font-weight:bold;
+}
+
+.nav button:hover,
+.nav button.active {
+  background:#363d70;
+  color:white;
+}
+
+.side-bottom {
+  position:absolute;
+  bottom:20px;
+  left:25px;
+  color:#9298b5;
+  font-size:11px;
+}
+
+.main {
+  margin-left:245px;
+  padding:30px;
+  max-width:1800px;
+}
+
+.topbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:25px;
+}
+
+.topbar h1 {
+  font-size:27px;
+  margin:0 0 7px;
+}
+
+.subtitle {
+  font-size:13px;
+  color:var(--muted);
+}
+
+.page { display:none; }
+.page.active { display:block; }
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:15px;
+  margin-bottom:20px;
+}
+
+.stat,.panel {
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:20px;
+  box-shadow:var(--shadow);
+}
+
+.stat-label {
+  color:var(--muted);
+  font-size:12px;
+  font-weight:bold;
+}
+
+.stat strong {
+  display:block;
+  font-size:27px;
+  margin:13px 0 5px;
+}
+
+.stat small {
+  color:var(--muted);
+  font-size:11px;
+}
+
+.panel { margin-bottom:20px; }
+
+.panel-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:18px;
+}
+
+.panel-head h2 {
+  margin:0 0 6px;
+  font-size:17px;
+}
+
+.panel-head p {
+  color:var(--muted);
+  font-size:12px;
+  margin:0;
+}
+
+.toolbar {
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  align-items:center;
+}
+
+.field,.select {
+  border:1px solid #e0e3ee;
+  background:white;
+  padding:10px 12px;
+  border-radius:8px;
+  font-size:12px;
+  outline:none;
+  min-height:39px;
+  color:var(--text);
+}
+
+.field:focus,.select:focus {
+  border-color:var(--purple);
+}
+
+.search { min-width:190px; }
+
+.btn {
+  border:0;
+  border-radius:8px;
+  padding:10px 14px;
+  font-size:12px;
+  font-weight:bold;
+  min-height:38px;
+}
+
+.primary { background:var(--purple);color:white; }
+.soft { background:#eeeeff;color:#5559df; }
+.plain { background:#f0f1f6;color:#626780; }
+.success { background:#e8f8f0;color:var(--green); }
+.danger { background:#fff0f1;color:var(--red); }
+
+.btn:hover { opacity:.85; }
+
+.table-wrap { overflow-x:auto; }
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  min-width:650px;
+}
+
+th {
+  background:#f8f9fc;
+  color:#9297aa;
+  font-size:10px;
+  text-align:left;
+  padding:13px 12px;
+  white-space:nowrap;
+}
+
+td {
+  padding:13px 12px;
+  border-bottom:1px solid #f0f1f6;
+  font-size:12px;
+}
+
+tbody tr:hover { background:#fafaff; }
+
+.student-cell {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.avatar {
+  width:32px;
+  height:32px;
+  border-radius:9px;
+  background:#eeeeff;
+  color:#5559df;
+  display:grid;
+  place-items:center;
+  font-weight:bold;
+  flex-shrink:0;
+}
+
+.badge {
+  display:inline-block;
+  padding:6px 10px;
+  border-radius:20px;
+  font-size:10px;
+  font-weight:bold;
+}
+
+.present,.paid { background:#e8f8f0;color:var(--green); }
+.absent,.unpaid { background:#fff0f1;color:var(--red); }
+.late { background:#fff5e4;color:var(--orange); }
+.excused { background:#edf1ff;color:#5868c9; }
+.notmarked { background:#f1f2f6;color:#888da1; }
+
+.action-group {
+  display:flex;
+  gap:5px;
+}
+
+.small-btn {
+  border:0;
+  padding:7px 9px;
+  border-radius:6px;
+  background:#f0f1f6;
+  font-size:11px;
+}
+
+.empty {
+  text-align:center;
+  padding:30px;
+  color:var(--muted);
+}
+
+.grid2 {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+}
+
+.progress-row {
+  display:grid;
+  grid-template-columns:85px 1fr 40px;
+  align-items:center;
+  gap:10px;
+  margin:16px 0;
+  font-size:12px;
+}
+
+.bar {
+  height:8px;
+  border-radius:20px;
+  background:#eff0f6;
+  overflow:hidden;
+}
+
+.bar span {
+  display:block;
+  height:100%;
+  border-radius:20px;
+}
+
+.notice {
+  padding:13px;
+  background:#f0f1ff;
+  color:#5559df;
+  border-radius:9px;
+  font-size:12px;
+  margin-top:15px;
+  line-height:1.6;
+}
+
+.form-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:13px;
+}
+
+.form-group {
+  display:grid;
+  gap:6px;
+}
+
+.form-group label {
+  font-size:11px;
+  font-weight:bold;
+  color:var(--muted);
+}
+
+.form-group input { width:100%; }
+
+.modal-backdrop {
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#11152d99;
+  z-index:30;
+  justify-content:center;
+  align-items:center;
+  padding:15px;
+}
+
+.modal-backdrop.show { display:flex; }
+
+.modal {
+  background:white;
+  padding:23px;
+  border-radius:15px;
+  width:min(480px,100%);
+}
+
+.modal h2 { margin-top:0; }
+
+.modal-actions {
+  display:flex;
+  justify-content:flex-end;
+  gap:8px;
+  margin-top:20px;
+}
+
+.report-cards {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin-bottom:18px;
+}
+
+.report-card {
+  background:#f8f9ff;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:15px;
+}
+
+.report-card span {
+  font-size:11px;
+  color:var(--muted);
+}
+
+.report-card strong {
+  display:block;
+  font-size:22px;
+  margin-top:8px;
+}
+
+.setting-row {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  padding:16px 0;
+  border-bottom:1px solid var(--line);
+}
+
+.setting-row p {
+  font-size:11px;
+  color:var(--muted);
+}
+
+.toast {
+  position:fixed;
+  right:20px;
+  bottom:20px;
+  background:#202642;
+  color:white;
+  padding:14px 18px;
+  border-radius:9px;
+  font-size:12px;
+  opacity:0;
+  pointer-events:none;
+  transition:.2s;
+  z-index:50;
+}
+
+.toast.show { opacity:1; }
+
+.footer {
+  text-align:center;
+  color:#a0a4b5;
+  font-size:11px;
+  padding:20px;
+}
+
+@media(max-width:1000px) {
+  .stats { grid-template-columns:repeat(2,1fr); }
+  .grid2 { grid-template-columns:1fr; }
+}
+
+@media(max-width:700px) {
+  .sidebar {
+    position:relative;
+    width:100%;
+    padding:14px;
+  }
+
+  .brand { margin:0 5px 15px; }
+
+  .nav {
+    display:flex;
+    overflow-x:auto;
+  }
+
+  .nav button { white-space:nowrap; }
+
+  .nav-label,.side-bottom { display:none; }
+
+  .main {
+    margin:0;
+    padding:15px;
+  }
+
+  .topbar h1 { font-size:21px; }
+
+  .stats { gap:8px; }
+
+  .stat { padding:13px; }
+
+  .stat strong { font-size:21px; }
+
+  .form-grid { grid-template-columns:1fr; }
+
+  .report-cards { grid-template-columns:1fr; }
+
+  .toolbar .field,.toolbar .select {
+    max-width:100%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+  <div class="brand">✦ Attend<span>Pro.</span></div>
+
+  <div class="nav-label">WORKSPACE</div>
+
+  <nav class="nav">
+    <button class="active" data-page="dashboard">▦ Dashboard</button>
+    <button data-page="attendance">◷ Attendance</button>
+    <button data-page="students">♙ Students</button>
+    <button data-page="books">📚 Books & Payments</button>
+    <button data-page="reports">▥ Reports</button>
+    <button data-page="settings">⚙ Settings & Backup</button>
+  </nav>
+
+  <div class="side-bottom">
+    Smart attendance.<br>
+    Better education.
+  </div>
+
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+  <div>
+    <h1 id="pageTitle">Dashboard</h1>
+    <div class="subtitle" id="pageSubtitle">
+      Welcome to AttendPro.
+    </div>
+  </div>
+  <div id="todayLabel" class="subtitle"></div>
+</header>
+
+<!-- DASHBOARD -->
+
+<section class="page active" id="page-dashboard">
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label">Total Students</div>
+      <strong id="dTotal">0</strong>
+      <small>Registered students</small>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">Present Today</div>
+      <strong id="dPresent">0</strong>
+      <small>Students present</small>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">Absent Today</div>
+      <strong id="dAbsent">0</strong>
+      <small>Students absent</small>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">Late Today</div>
+      <strong id="dLate">0</strong>
+      <small>Students late</small>
+    </div>
+  </div>
+
+  <div class="grid2">
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Today's Attendance</h2>
+          <p>Daily attendance overview.</p>
+        </div>
+      </div>
+
+      <div class="progress-row">
+        Present
+        <div class="bar"><span id="barPresent" style="background:#159b62"></span></div>
+        <b id="pctPresent">0%</b>
+      </div>
+
+      <div class="progress-row">
+        Absent
+        <div class="bar"><span id="barAbsent" style="background:#df4e5b"></span></div>
+        <b id="pctAbsent">0%</b>
+      </div>
+
+      <div class="progress-row">
+        Late
+        <div class="bar"><span id="barLate" style="background:#d58a18"></span></div>
+        <b id="pctLate">0%</b>
+      </div>
+
+      <div class="progress-row">
+        Not marked
+        <div class="bar"><span id="barNone" style="background:#999"></span></div>
+        <b id="pctNone">0%</b>
+      </div>
+
+      <div class="notice" id="dashNotice">
+        Add students to begin.
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Quick Actions</h2>
+          <p>Common tasks.</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn soft" onclick="openStudentModal()">＋ Add Student</button>
+        <button class="btn soft" onclick="go('attendance')">✓ Take Attendance</button>
+        <button class="btn soft" onclick="go('books')">📚 Manage Books</button>
+        <button class="btn plain" onclick="downloadBackup()">↓ Backup Data</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Recent Students</h2>
+        <p>Student attendance overview.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>STUDENT</th>
+            <th>ROLL NUMBER</th>
+            <th>CLASS</th>
+            <th>STATUS</th>
+          </tr>
+        </thead>
+        <tbody id="recentTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+</section>
+
+<!-- ATTENDANCE -->
+
+<section class="page" id="page-attendance">
+
+  <div class="panel">
+
+    <div class="panel-head">
+      <div>
+        <h2>Student Attendance</h2>
+        <p>Manage daily roll call.</p>
+      </div>
+
+      <div class="toolbar">
+        <input class="field" type="date" id="attDate">
+        <button class="btn success" onclick="markAll('Present')">All Present</button>
+        <button class="btn plain" onclick="markAll('Absent')">All Absent</button>
+        <button class="btn soft" onclick="exportAttendance()">Export CSV</button>
+      </div>
+    </div>
+
+    <div class="toolbar" style="margin-bottom:15px">
+      <input class="field search" id="attSearch" placeholder="Search student...">
+
+      <select class="select" id="attFilter">
+        <option value="">All Statuses</option>
+        <option>Present</option>
+        <option>Absent</option>
+        <option>Late</option>
+        <option>Excused</option>
+        <option>Not marked</option>
+      </select>
+
+      <button class="btn danger" onclick="clearDay()">Reset Date</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ROLL</th>
+            <th>STUDENT</th>
+            <th>CLASS</th>
+            <th>STATUS</th>
+            <th>MARK ATTENDANCE</th>
+          </tr>
+        </thead>
+        <tbody id="attendanceTable"></tbody>
+      </table>
+    </div>
+
+    <p class="subtitle" id="attFoot"></p>
+
+  </div>
+
+</section>
+
+<!-- STUDENTS -->
+
+<section class="page" id="page-students">
+
+  <div class="panel">
+
+    <div class="panel-head">
+      <div>
+        <h2>Student Directory</h2>
+        <p>Add, edit, delete and manage students.</p>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn soft" onclick="exportStudents()">Export CSV</button>
+        <button class="btn primary" onclick="openStudentModal()">＋ Add Student</button>
+      </div>
+    </div>
+
+    <input class="field search" id="studentSearch"
+      placeholder="Search student name or roll number...">
+
+    <div class="table-wrap" style="margin-top:15px">
+      <table>
+        <thead>
+          <tr>
+            <th>ROLL NUMBER</th>
+            <th>STUDENT NAME</th>
+            <th>CLASS</th>
+            <th>EMAIL</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody id="studentsTable"></tbody>
+      </table>
+    </div>
+
+    <p class="subtitle" id="studentFoot"></p>
+
+  </div>
+
+</section>
+
+<!-- BOOKS AND PAYMENTS -->
+
+<section class="page" id="page-books">
+
+  <div class="stats">
+
+    <div class="stat">
+      <div class="stat-label">Total Books</div>
+      <strong id="bookQty">0</strong>
+      <small>Assigned copies</small>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">Total Book Price</div>
+      <strong id="bookTotal">0 Ks</strong>
+      <small>Total amount</small>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">Paid Amount</div>
+      <strong id="bookPaid" style="color:#159b62">0 Ks</strong>
+      <small>Received payment</small>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">Unpaid Amount</div>
+      <strong id="bookUnpaid" style="color:#df4e5b">0 Ks</strong>
+      <small>Outstanding payment</small>
+    </div>
+
+  </div>
+
+  <!-- BOOK CATALOG -->
+
+  <div class="panel">
+
+    <div class="panel-head">
+      <div>
+        <h2>📚 Book Catalog</h2>
+        <p>Add books and set individual prices.</p>
+      </div>
+    </div>
+
+    <form id="bookForm" class="toolbar">
+
+      <input class="field" id="bookName"
+        placeholder="Book name" required>
+
+      <input class="field" id="bookPrice"
+        type="number" min="0" step="1"
+        placeholder="Price (Ks)" required>
+
+      <button class="btn primary" type="submit">
+        ＋ Add Book
+      </button>
+
+    </form>
+
+    <div class="table-wrap" style="margin-top:20px">
+      <table>
+        <thead>
+          <tr>
+            <th>BOOK NAME</th>
+            <th>PRICE</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody id="bookCatalogTable"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- ASSIGN BOOKS -->
+
+  <div class="panel">
+
+    <div class="panel-head">
+      <div>
+        <h2>Assign Books to Students</h2>
+        <p>Select a student, book and quantity.</p>
+      </div>
+    </div>
+
+    <form id="assignForm" class="toolbar">
+
+      <select class="select" id="assignStudent" required>
+        <option value="">Select Student</option>
+      </select>
+
+      <select class="select" id="assignBook" required>
+        <option value="">Select Book</option>
+      </select>
+
+      <input class="field" id="assignQty"
+        type="number" min="1" step="1"
+        value="1" style="width:90px" required>
+
+      <button class="btn primary" type="submit">
+        ＋ Assign Book
+      </button>
+
+    </form>
+
+    <div class="toolbar" style="margin-top:20px">
+
+      <input class="field search" id="bookSearch"
+        placeholder="Search student or book...">
+
+      <select class="select" id="paymentFilter">
+        <option value="">All Payments</option>
+        <option value="Paid">Paid</option>
+        <option value="Unpaid">Unpaid</option>
+      </select>
+
+      <button class="btn soft" onclick="exportBookPayments()">
+        Export Payment CSV
+      </button>
+
+    </div>
+
+    <div class="table-wrap" style="margin-top:15px">
+      <table>
+        <thead>
+          <tr>
+            <th>STUDENT</th>
+            <th>BOOK</th>
+            <th>QTY</th>
+            <th>UNIT PRICE</th>
+            <th>TOTAL PRICE</th>
+            <th>PAYMENT</th>
+            <th>ACTION</th>
+          </tr>
+        </thead>
+        <tbody id="bookOrdersTable"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+</section>
+
+<!-- REPORTS -->
+
+<section class="page" id="page-reports">
+
+  <div class="panel">
+
+    <div class="panel-head">
+      <div>
+        <h2>Attendance Reports</h2>
+        <p>Attendance summary by date range.</p>
+      </div>
+
+      <div class="toolbar">
+        <input class="field" type="date" id="reportFrom">
+        <input class="field" type="date" id="reportTo">
+        <button class="btn primary" onclick="renderReports()">Apply</button>
+        <button class="btn soft" onclick="exportReport()">Export CSV</button>
+      </div>
+    </div>
+
+    <div class="report-cards">
+      <div class="report-card">
+        <span>Attendance Records</span>
+        <strong id="rRecords">0</strong>
+      </div>
+      <div class="report-card">
+        <span>Attendance Rate</span>
+        <strong id="rRate">0%</strong>
+      </div>
+      <div class="report-card">
+        <span>Recorded Days</span>
+        <strong id="rDays">0</strong>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ROLL</th>
+            <th>STUDENT</th>
+            <th>CLASS</th>
+            <th>PRESENT</th>
+            <th>ABSENT</th>
+            <th>LATE</th>
+            <th>EXCUSED</th>
+            <th>RATE</th>
+          </tr>
+        </thead>
+        <tbody id="reportTable"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+</section>
+
+<!-- SETTINGS -->
+
+<section class="page" id="page-settings">
+
+  <div class="panel">
+
+    <div class="panel-head">
+      <div>
+        <h2>Settings & Backup</h2>
+        <p>Manage your application data.</p>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <b>Download Full Backup</b>
+        <p>Save students, attendance, books and payments.</p>
+      </div>
+      <button class="btn primary" onclick="downloadBackup()">Download Backup</button>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <b>Restore Backup</b>
+        <p>Restore data from a previous JSON backup.</p>
+      </div>
+      <button class="btn soft" onclick="document.getElementById('backupFile').click()">Restore</button>
+      <input type="file" id="backupFile" accept=".json" hidden>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <b>Import Student CSV</b>
+        <p>CSV columns: roll,name,class,email,note</p>
+      </div>
+      <button class="btn soft" onclick="document.getElementById('csvFile').click()">Import CSV</button>
+      <input type="file" id="csvFile" accept=".csv" hidden>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <b>Clear Attendance History</b>
+        <p>Delete attendance records but keep students.</p>
+      </div>
+      <button class="btn danger" onclick="clearAttendance()">Clear History</button>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <b>Delete All Data</b>
+        <p>Delete all students, attendance, books and payments.</p>
+      </div>
+      <button class="btn danger" onclick="clearEverything()">Delete All</button>
+    </div>
+
+    <div class="notice">
+      Your data is stored in this browser. Download backups regularly.
+      This version does not synchronize data between computers.
+    </div>
+
+  </div>
+
+</section>
+
+<div class="footer">
+  AttendPro Student Management System
+</div>
+
+</main>
+
+<!-- STUDENT MODAL -->
+
+<div class="modal-backdrop" id="studentModal">
+  <div class="modal">
+
+    <h2 id="studentModalTitle">Add Student</h2>
+
+    <form id="studentForm">
+
+      <input type="hidden" id="editStudentId">
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Roll Number *</label>
+          <input class="field" id="fRoll" required>
+        </div>
+
+        <div class="form-group">
+          <label>Student Name *</label>
+          <input class="field" id="fName" required>
+        </div>
+
+        <div class="form-group">
+          <label>Class</label>
+          <input class="field" id="fClass">
+        </div>
+
+        <div class="form-group">
+          <label>Email</label>
+          <input class="field" id="fEmail" type="email">
+        </div>
+
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Note</label>
+          <input class="field" id="fNote">
+        </div>
+
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn plain" onclick="closeStudentModal()">Cancel</button>
+        <button type="submit" class="btn primary">Save Student</button>
+      </div>
+
+    </form>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+
+// ========================================
+// DATA STORAGE
+// ========================================
+
+const KEY = 'AttendPro_Full_Version';
+
+const today = () => {
+  const d = new Date();
+  return d.getFullYear() + '-' +
+    String(d.getMonth()+1).padStart(2,'0') + '-' +
+    String(d.getDate()).padStart(2,'0');
+};
+
+function loadData() {
+  try {
+    const x = JSON.parse(localStorage.getItem(KEY));
+
+    if (x && Array.isArray(x.students) && x.attendance) {
+      return {
+        students:x.students,
+        attendance:x.attendance,
+        books:Array.isArray(x.books) ? x.books : [],
+        bookOrders:Array.isArray(x.bookOrders) ? x.bookOrders : []
+      };
+    }
+  } catch(e) {}
+
+  return {
+    students:[],
+    attendance:{},
+    books:[],
+    bookOrders:[]
+  };
+}
+
+let data = loadData();
+let selectedDate = today();
+
+function save() {
+  localStorage.setItem(KEY,JSON.stringify(data));
+}
+
+const $ = id => document.getElementById(id);
+
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g,c => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  })[c]);
+}
+
+function money(value) {
+  return Number(value || 0).toLocaleString('en-US') + ' Ks';
+}
+
+function toast(message) {
+  const el = $('toast');
+  el.textContent = message;
+  el.classList.add('show');
+
+  clearTimeout(toast.timer);
+
+  toast.timer = setTimeout(() => {
+    el.classList.remove('show');
+  },2500);
+}
+
+function initials(name) {
+  return String(name || '?')
+    .trim()
+    .split(/\s+/)
+    .slice(0,2)
+    .map(x => x[0] || '')
+    .join('')
+    .toUpperCase();
+}
+
+// ========================================
+// PAGE NAVIGATION
+// ========================================
+
+const titles = {
+  dashboard:['Dashboard','Welcome to AttendPro.'],
+  attendance:['Attendance','Manage daily attendance.'],
+  students:['Students','Manage your student records.'],
+  books:['Books & Payments','Manage book prices and student payments.'],
+  reports:['Reports','View attendance reports.'],
+  settings:['Settings & Backup','Manage your application data.']
+};
+
+function go(page) {
+  document.querySelectorAll('.page').forEach(p => {
+    p.classList.remove('active');
+  });
+
+  $('page-' + page).classList.add('active');
+
+  document.querySelectorAll('.nav button').forEach(b => {
+    b.classList.toggle('active',b.dataset.page === page);
+  });
+
+  $('pageTitle').textContent = titles[page][0];
+  $('pageSubtitle').textContent = titles[page][1];
+
+  renderAll();
+
+  if (page === 'reports') renderReports();
+}
+
+document.querySelectorAll('.nav button').forEach(button => {
+  button.addEventListener('click',() => go(button.dataset.page));
+});
+
+// ========================================
+// STUDENT MANAGEMENT
+// ========================================
+
+function openStudentModal(student=null) {
+  $('studentForm').reset();
+
+  $('editStudentId').value = student?.id || '';
+
+  $('studentModalTitle').textContent =
+    student ? 'Edit Student' : 'Add Student';
+
+  $('fRoll').value = student?.roll || '';
+  $('fName').value = student?.name || '';
+  $('fClass').value = student?.className || '';
+  $('fEmail').value = student?.email || '';
+  $('fNote').value = student?.note || '';
+
+  $('studentModal').classList.add('show');
+}
+
+function closeStudentModal() {
+  $('studentModal').classList.remove('show');
+}
+
+$('studentModal').addEventListener('click',e => {
+  if (e.target === $('studentModal')) closeStudentModal();
+});
+
+$('studentForm').addEventListener('submit',e => {
+  e.preventDefault();
+
+  const id = $('editStudentId').value;
+  const roll = $('fRoll').value.trim();
+  const name = $('fName').value.trim();
+
+  if (!roll || !name) {
+    toast('Please enter roll number and student name.');
+    return;
+  }
+
+  const duplicate = data.students.some(s =>
+    s.roll.toLowerCase() === roll.toLowerCase() &&
+    String(s.id) !== String(id)
+  );
+
+  if (duplicate) {
+    toast('This roll number already exists.');
+    return;
+  }
+
+  const student = {
+    id:id || String(Date.now()) + Math.random().toString(16).slice(2),
+    roll,
+    name,
+    className:$('fClass').value.trim(),
+    email:$('fEmail').value.trim(),
+    note:$('fNote').value.trim()
+  };
+
+  if (id) {
+    data.students = data.students.map(s =>
+      String(s.id) === String(id) ? student : s
+    );
+    toast('Student updated.');
+  } else {
+    data.students.push(student);
+    toast('Student added.');
+  }
+
+  save();
+  closeStudentModal();
+  renderAll();
+});
+
+function deleteStudent(id) {
+  const student = data.students.find(s => String(s.id) === String(id));
+
+  if (!student) return;
+
+  if (!confirm('Delete ' + student.name + ' and related records?')) return;
+
+  data.students = data.students.filter(s => String(s.id) !== String(id));
+
+  Object.values(data.attendance).forEach(day => {
+    delete day[id];
+  });
+
+  data.bookOrders = data.bookOrders.filter(
+    order => String(order.studentId) !== String(id)
+  );
+
+  save();
+  renderAll();
+  toast('Student deleted.');
+}
+
+function renderStudents() {
+  const q = $('studentSearch').value.toLowerCase();
+
+  const list = data.students.filter(s =>
+    (s.name + ' ' + s.roll + ' ' + s.className)
+      .toLowerCase().includes(q)
+  );
+
+  $('studentsTable').innerHTML = list.map(s => `
+    <tr>
+      <td>${esc(s.roll)}</td>
+      <td>
+        <div class="student-cell">
+          <div class="avatar">${esc(initials(s.name))}</div>
+          <b>${esc(s.name)}</b>
+        </div>
+      </td>
+      <td>${esc(s.className || '—')}</td>
+      <td>${esc(s.email || '—')}</td>
+      <td>
+        <div class="action-group">
+          <button class="small-btn" onclick="editStudent('${s.id}')">Edit</button>
+          <button class="small-btn" onclick="deleteStudent('${s.id}')">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join('') || `
+    <tr><td colspan="5" class="empty">No students found.</td></tr>
+  `;
+
+  $('studentFoot').textContent =
+    list.length + ' of ' + data.students.length + ' students';
+}
+
+function editStudent(id) {
+  const student = data.students.find(s => String(s.id) === String(id));
+
+  if (student) openStudentModal(student);
+}
+
+$('studentSearch').addEventListener('input',renderStudents);
+
+// ========================================
+// ATTENDANCE MANAGEMENT
+// ========================================
+
+function getStatus(id,date=selectedDate) {
+  return data.attendance[date]?.[id] || 'Not marked';
+}
+
+function badge(status) {
+  const classes = {
+    Present:'present',
+    Absent:'absent',
+    Late:'late',
+    Excused:'excused',
+    'Not marked':'notmarked'
+  };
+
+  return `<span class="badge ${classes[status] || 'notmarked'}">${esc(status)}</span>`;
+}
+
+function setStatus(id,status) {
+  if (!data.attendance[selectedDate]) {
+    data.attendance[selectedDate] = {};
+  }
+
+  if (status === 'Not marked') {
+    delete data.attendance[selectedDate][id];
+  } else {
+    data.attendance[selectedDate][id] = status;
+  }
+
+  if (!Object.keys(data.attendance[selectedDate]).length) {
+    delete data.attendance[selectedDate];
+  }
+
+  save();
+  renderAll();
+}
+
+function renderAttendance() {
+  const q = $('attSearch').value.toLowerCase();
+  const filter = $('attFilter').value;
+
+  const list = data.students.filter(s => {
+    const matches =
+      (s.name + ' ' + s.roll).toLowerCase().includes(q);
+
+    const status = getStatus(s.id);
+
+    return matches && (!filter || status === filter);
+  });
+
+  $('attendanceTable').innerHTML = list.map(s => {
+    const status = getStatus(s.id);
+
+    return `
+      <tr>
+        <td>${esc(s.roll)}</td>
+        <td>${esc(s.name)}</td>
+        <td>${esc(s.className || '—')}</td>
+        <td>${badge(status)}</td>
+        <td>
+          <select class="select"
+            onchange="setStatus('${s.id}',this.value)">
+            <option ${status==='Not marked'?'selected':''}>Not marked</option>
+            <option ${status==='Present'?'selected':''}>Present</option>
+            <option ${status==='Absent'?'selected':''}>Absent</option>
+            <option ${status==='Late'?'selected':''}>Late</option>
+            <option ${status==='Excused'?'selected':''}>Excused</option>
+          </select>
+        </td>
+      </tr>
+    `;
+  }).join('') || `
+    <tr><td colspan="5" class="empty">No students found.</td></tr>
+  `;
+
+  const marked = data.students.filter(
+    s => getStatus(s.id) !== 'Not marked'
+  ).length;
+
+  $('attFoot').textContent =
+    marked + ' of ' + data.students.length +
+    ' students marked for ' + selectedDate;
+}
+
+function markAll(status) {
+  if (!data.students.length) {
+    toast('Add students first.');
+    return;
+  }
+
+  if (!confirm('Mark all students as ' + status + '?')) return;
+
+  if (!data.attendance[selectedDate]) {
+    data.attendance[selectedDate] = {};
+  }
+
+  data.students.forEach(s => {
+    data.attendance[selectedDate][s.id] = status;
+  });
+
+  save();
+  renderAll();
+  toast('Attendance updated.');
+}
+
+function clearDay() {
+  if (!confirm('Reset attendance for this date?')) return;
+
+  delete data.attendance[selectedDate];
+
+  save();
+  renderAll();
+  toast('Attendance reset.');
+}
+
+$('attDate').value = selectedDate;
+
+$('attDate').addEventListener('change',e => {
+  selectedDate = e.target.value || today();
+  renderAll();
+});
+
+$('attSearch').addEventListener('input',renderAttendance);
+$('attFilter').addEventListener('change',renderAttendance);
+
+// ========================================
+// BOOK CATALOG
+// ========================================
+
+function getBook(id) {
+  return data.books.find(b => String(b.id) === String(id));
+}
+
+function getStudent(id) {
+  return data.students.find(s => String(s.id) === String(id));
+}
+
+$('bookForm').addEventListener('submit',e => {
+  e.preventDefault();
+
+  const name = $('bookName').value.trim();
+  const price = Number($('bookPrice').value);
+
+  if (!name || !Number.isFinite(price) || price < 0) {
+    toast('Enter a valid book name and price.');
+    return;
+  }
+
+  data.books.push({
+    id:String(Date.now()) + Math.random().toString(16).slice(2),
+    name,
+    price
+  });
+
+  save();
+  $('bookForm').reset();
+  renderAll();
+  toast('Book added.');
+});
+
+function editBook(id) {
+  const book = getBook(id);
+  if (!book) return;
+
+  const name = prompt('Book name:',book.name);
+  if (name === null) return;
+
+  const priceText = prompt('Book price:',book.price);
+  if (priceText === null) return;
+
+  const price = Number(priceText);
+
+  if (!name.trim() || !Number.isFinite(price) || price < 0) {
+    alert('Please enter a valid name and price.');
+    return;
+  }
+
+  book.name = name.trim();
+  book.price = price;
+
+  save();
+  renderAll();
+  toast('Book updated. New assignments will use the new price.');
+}
+
+function deleteBook(id) {
+  const book = getBook(id);
+  if (!book) return;
+
+  if (!confirm('Delete this book and its assignments?')) return;
+
+  data.books = data.books.filter(b => String(b.id) !== String(id));
+
+  data.bookOrders = data.bookOrders.filter(
+    o => String(o.bookId) !== String(id)
+  );
+
+  save();
+  renderAll();
+  toast('Book deleted.');
+}
+
+// ========================================
+// ASSIGN BOOKS TO STUDENTS
+// ========================================
+
+$('assignForm').addEventListener('submit',e => {
+  e.preventDefault();
+
+  const studentId = $('assignStudent').value;
+  const bookId = $('assignBook').value;
+  const qty = Number($('assignQty').value);
+
+  const student = getStudent(studentId);
+  const book = getBook(bookId);
+
+  if (!student || !book) {
+    toast('Select a student and book.');
+    return;
+  }
+
+  if (!Number.isInteger(qty) || qty < 1) {
+    toast('Enter a valid quantity.');
+    return;
+  }
+
+  data.bookOrders.push({
+    id:String(Date.now()) + Math.random().toString(16).slice(2),
+    studentId,
+    bookId,
+    qty,
+    unitPrice:Number(book.price),
+    paid:false
+  });
+
+  save();
+
+  $('assignQty').value = 1;
+
+  renderAll();
+  toast('Book assigned. Payment is Unpaid.');
+});
+
+// ========================================
+// BOOK PAYMENTS
+// ========================================
+
+function togglePayment(id) {
+  const order = data.bookOrders.find(
+    o => String(o.id) === String(id)
+  );
+
+  if (!order) return;
+
+  order.paid = !order.paid;
+
+  save();
+  renderAll();
+
+  toast(order.paid ? 'Payment marked Paid.' : 'Payment marked Unpaid.');
+}
+
+function deleteBookOrder(id) {
+  if (!confirm('Delete this book assignment?')) return;
+
+  data.bookOrders = data.bookOrders.filter(
+    o => String(o.id) !== String(id)
+  );
+
+  save();
+  renderAll();
+  toast('Assignment deleted.');
+}
+
+function renderBooks() {
+
+  // Dropdowns
+
+  const studentValue = $('assignStudent').value;
+  const bookValue = $('assignBook').value;
+
+  $('assignStudent').innerHTML =
+    '<option value="">Select Student</option>' +
+    data.students.map(s =>
+      `<option value="${esc(s.id)}">${esc(s.roll)} - ${esc(s.name)}</option>`
+    ).join('');
+
+  $('assignBook').innerHTML =
+    '<option value="">Select Book</option>' +
+    data.books.map(b =>
+      `<option value="${esc(b.id)}">${esc(b.name)} - ${money(b.price)}</option>`
+    ).join('');
+
+  if (data.students.some(s => String(s.id) === studentValue)) {
+    $('assignStudent').value = studentValue;
+  }
+
+  if (data.books.some(b => String(b.id) === bookValue)) {
+    $('assignBook').value = bookValue;
+  }
+
+  // Book catalog
+
+  $('bookCatalogTable').innerHTML = data.books.map(b => `
+    <tr>
+      <td><b>${esc(b.name)}</b></td>
+      <td>${money(b.price)}</td>
+      <td>
+        <div class="action-group">
+          <button class="small-btn" onclick="editBook('${b.id}')">Edit</button>
+          <button class="small-btn" onclick="deleteBook('${b.id}')">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join('') || `
+    <tr><td colspan="3" class="empty">No books added.</td></tr>
+  `;
+
+  // Payment calculations
+
+  let totalQty = 0;
+  let totalAmount = 0;
+  let paidAmount = 0;
+  let unpaidAmount = 0;
+
+  data.bookOrders.forEach(o => {
+    const book = getBook(o.bookId);
+    if (!book) return;
+
+    const unitPrice = Number(o.unitPrice ?? book.price);
+    const amount = Number(o.qty) * unitPrice;
+
+    totalQty += Number(o.qty);
+    totalAmount += amount;
+
+    if (o.paid) {
+      paidAmount += amount;
+    } else {
+      unpaidAmount += amount;
+    }
+  });
+
+  $('bookQty').textContent = totalQty;
+  $('bookTotal').textContent = money(totalAmount);
+  $('bookPaid').textContent = money(paidAmount);
+  $('bookUnpaid').textContent = money(unpaidAmount);
+
+  renderBookOrders();
+}
+
+function renderBookOrders() {
+  const q = $('bookSearch').value.toLowerCase();
+  const filter = $('paymentFilter').value;
+
+  const list = data.bookOrders.filter(o => {
+    const student = getStudent(o.studentId);
+    const book = getBook(o.bookId);
+
+    if (!student || !book) return false;
+
+    const text =
+      (student.name + ' ' + student.roll + ' ' + book.name).toLowerCase();
+
+    const status = o.paid ? 'Paid' : 'Unpaid';
+
+    return text.includes(q) && (!filter || filter === status);
+  });
+
+  $('bookOrdersTable').innerHTML = list.map(o => {
+
+    const student = getStudent(o.studentId);
+    const book = getBook(o.bookId);
+
+    const price = Number(o.unitPrice ?? book.price);
+    const total = Number(o.qty) * price;
+
+    return `
+      <tr>
+        <td>
+          <b>${esc(student.name)}</b><br>
+          <small>${esc(student.roll)}</small>
+        </td>
+
+        <td>${esc(book.name)}</td>
+        <td>${o.qty}</td>
+        <td>${money(price)}</td>
+        <td><b>${money(total)}</b></td>
+
+        <td>
+          <button class="btn ${o.paid?'success':'danger'}"
+            onclick="togglePayment('${o.id}')">
+            ${o.paid?'✓ Paid':'Unpaid'}
+          </button>
+        </td>
+
+        <td>
+          <button class="small-btn"
+            onclick="deleteBookOrder('${o.id}')">
+            Delete
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('') || `
+    <tr><td colspan="7" class="empty">No book assignments found.</td></tr>
+  `;
+}
+
+$('bookSearch').addEventListener('input',renderBookOrders);
+$('paymentFilter').addEventListener('change',renderBookOrders);
+
+// ========================================
+// DASHBOARD
+// ========================================
+
+function renderDashboard() {
+  const counts = {
+    Present:0,
+    Absent:0,
+    Late:0,
+    Excused:0,
+    'Not marked':0
+  };
+
+  data.students.forEach(s => {
+    counts[getStatus(s.id)]++;
+  });
+
+  const total = data.students.length;
+
+  const pct = n => total ? Math.round(n/total*100) : 0;
+
+  $('dTotal').textContent = total;
+  $('dPresent').textContent = counts.Present;
+  $('dAbsent').textContent = counts.Absent;
+  $('dLate').textContent = counts.Late;
+
+  const items = [
+    ['Present','barPresent','pctPresent'],
+    ['Absent','barAbsent','pctAbsent'],
+    ['Late','barLate','pctLate'],
+    ['Not marked','barNone','pctNone']
+  ];
+
+  items.forEach(([name,barId,pctId]) => {
+    $(barId).style.width = pct(counts[name]) + '%';
+    $(pctId).textContent = pct(counts[name]) + '%';
+  });
+
+  $('dashNotice').textContent =
+    total === 0
+      ? 'Add students to begin.'
+      : counts['Not marked'] + ' students are not marked.';
+
+  $('recentTable').innerHTML = data.students.slice(0,6).map(s => `
+    <tr>
+      <td>
+        <div class="student-cell">
+          <div class="avatar">${esc(initials(s.name))}</div>
+          <b>${esc(s.name)}</b>
+        </div>
+      </td>
+      <td>${esc(s.roll)}</td>
+      <td>${esc(s.className || '—')}</td>
+      <td>${badge(getStatus(s.id))}</td>
+    </tr>
+  `).join('') || `
+    <tr><td colspan="4" class="empty">No students registered.</td></tr>
+  `;
+}
+
+// ========================================
+// REPORTS
+// ========================================
+
+function getReportData() {
+  const from = $('reportFrom').value || '0000-01-01';
+  const to = $('reportTo').value || '9999-12-31';
+
+  const days = Object.keys(data.attendance)
+    .filter(d => d >= from && d <= to)
+    .sort();
+
+  const stats = data.students.map(s => {
+    const c = {
+      Present:0,
+      Absent:0,
+      Late:0,
+      Excused:0
+    };
+
+    days.forEach(day => {
+      const status = data.attendance[day]?.[s.id];
+
+      if (Object.prototype.hasOwnProperty.call(c,status)) {
+        c[status]++;
+      }
+    });
+
+    const denominator = c.Present + c.Absent + c.Late;
+
+    return {
+      ...s,
+      ...c,
+      rate:denominator
+        ? Math.round((c.Present+c.Late)/denominator*100)
+        : null
+    };
+  });
+
+  return {days,stats};
+}
+
+function renderReports() {
+  const {days,stats} = getReportData();
+
+  const records = stats.reduce(
+    (n,s) => n+s.Present+s.Absent+s.Late+s.Excused,0
+  );
+
+  const totalPresent = stats.reduce(
+    (n,s) => n+s.Present+s.Late,0
+  );
+
+  const denominator = stats.reduce(
+    (n,s) => n+s.Present+s.Absent+s.Late,0
+  );
+
+  $('rRecords').textContent = records;
+  $('rRate').textContent =
+    (denominator ? Math.round(totalPresent/denominator*100) : 0) + '%';
+  $('rDays').textContent = days.length;
+
+  $('reportTable').innerHTML = stats.map(s => `
+    <tr>
+      <td>${esc(s.roll)}</td>
+      <td>${esc(s.name)}</td>
+      <td>${esc(s.className || '—')}</td>
+      <td>${s.Present}</td>
+      <td>${s.Absent}</td>
+      <td>${s.Late}</td>
+      <td>${s.Excused}</td>
+      <td>${s.rate === null ? '—' : s.rate+'%'}</td>
+    </tr>
+  `).join('') || `
+    <tr><td colspan="8" class="empty">No data available.</td></tr>
+  `;
+}
+
+// ========================================
+// CSV EXPORT
+// ========================================
+
+function csvDownload(filename,rows) {
+  const csv = rows.map(row =>
+    row.map(value =>
+      '"' + String(value ?? '').replace(/"/g,'""') + '"'
+    ).join(',')
+  ).join('\r\n');
+
+  const blob = new Blob(
+    ['\ufeff' + csv],
+    {type:'text/csv;charset=utf-8'}
+  );
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+
+  a.href = url;
+  a.download = filename;
+  a.click();
+
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+}
+
+function exportAttendance() {
+  csvDownload('attendance.csv',[
+    ['Date','Roll','Name','Class','Status'],
+    ...data.students.map(s => [
+      selectedDate,s.roll,s.name,s.className,getStatus(s.id)
+    ])
+  ]);
+  toast('Attendance exported.');
+}
+
+function exportStudents() {
+  csvDownload('students.csv',[
+    ['Roll','Name','Class','Email','Note'],
+    ...data.students.map(s => [
+      s.roll,s.name,s.className,s.email,s.note
+    ])
+  ]);
+  toast('Students exported.');
+}
+
+function exportReport() {
+  const {stats} = getReportData();
+
+  csvDownload('attendance-report.csv',[
+    ['Roll','Name','Class','Present','Absent','Late','Excused','Rate'],
+    ...stats.map(s => [
+      s.roll,s.name,s.className,
+      s.Present,s.Absent,s.Late,s.Excused,
+      s.rate === null ? '' : s.rate+'%'
+    ])
+  ]);
+
+  toast('Report exported.');
+}
+
+function exportBookPayments() {
+  csvDownload('book-payments.csv',[
+    ['Roll','Student','Book','Quantity','Unit Price','Total','Payment'],
+    ...data.bookOrders.map(o => {
+      const s = getStudent(o.studentId);
+      const b = getBook(o.bookId);
+
+      if (!s || !b) return null;
+
+      const price = Number(o.unitPrice ?? b.price);
+
+      return [
+        s.roll,
+        s.name,
+        b.name,
+        o.qty,
+        price,
+        Number(o.qty)*price,
+        o.paid ? 'Paid' : 'Unpaid'
+      ];
+    }).filter(Boolean)
+  ]);
+
+  toast('Payment report exported.');
+}
+
+// ========================================
+// BACKUP AND RESTORE
+// ========================================
+
+function downloadBackup() {
+  const blob = new Blob([
+    JSON.stringify({
+      app:'AttendPro',
+      version:1,
+      exportedAt:new Date().toISOString(),
+      ...data
+    },null,2)
+  ],{type:'application/json'});
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+
+  a.href = url;
+  a.download = 'AttendPro-Backup.json';
+  a.click();
+
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+
+  toast('Backup downloaded.');
+}
+
+$('backupFile').addEventListener('change',async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  try {
+    const x = JSON.parse(await file.text());
+
+    if (
+      !Array.isArray(x.students) ||
+      !x.attendance ||
+      typeof x.attendance !== 'object'
+    ) {
+      throw Error('Invalid backup');
+    }
+
+    if (!confirm('Replace current data with this backup?')) return;
+
+    data = {
+      students:x.students,
+      attendance:x.attendance,
+      books:Array.isArray(x.books) ? x.books : [],
+      bookOrders:Array.isArray(x.bookOrders) ? x.bookOrders : []
+    };
+
+    save();
+    renderAll();
+    toast('Backup restored.');
+
+  } catch(err) {
+    alert('Invalid backup file.');
+  }
+
+  e.target.value = '';
+});
+
+// ========================================
+// CSV STUDENT IMPORT
+// ========================================
+
+function parseCSVLine(line) {
+  const result = [];
+  let value = '';
+  let quoted = false;
+
+  for (let i=0;i<line.length;i++) {
+    const c = line[i];
+
+    if (c === '"' && line[i+1] === '"' && quoted) {
+      value += '"';
+      i++;
+    } else if (c === '"') {
+      quoted = !quoted;
+    } else if (c === ',' && !quoted) {
+      result.push(value);
+      value = '';
+    } else {
+      value += c;
+    }
+  }
+
+  result.push(value);
+  return result;
+}
+
+$('csvFile').addEventListener('change',async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  try {
+    const text = (await file.text()).replace(/^\uFEFF/,'');
+    const lines = text.split(/\r?\n/).filter(x => x.trim());
+
+    const rows = lines.map(parseCSVLine);
+    const headers = rows.shift().map(x => x.trim().toLowerCase());
+
+    const index = name => headers.indexOf(name);
+
+    if (index('roll') < 0 || index('name') < 0) {
+      throw Error();
+    }
+
+    let added = 0;
+
+    rows.forEach(row => {
+      const roll = (row[index('roll')] || '').trim();
+      const name = (row[index('name')] || '').trim();
+
+      if (!roll || !name) return;
+
+      const exists = data.students.some(
+        s => s.roll.toLowerCase() === roll.toLowerCase()
+      );
+
+      if (exists) return;
+
+      data.students.push({
+        id:String(Date.now()) + Math.random().toString(16).slice(2),
+        roll,
+        name,
+        className:row[index('class')] || '',
+        email:row[index('email')] || '',
+        note:row[index('note')] || ''
+      });
+
+      added++;
+    });
+
+    save();
+    renderAll();
+
+    toast(added + ' students imported.');
+
+  } catch(err) {
+    alert('Invalid CSV. Please include roll and name columns.');
+  }
+
+  e.target.value = '';
+});
+
+// ========================================
+// CLEAR DATA
+// ========================================
+
+function clearAttendance() {
+  if (!confirm('Delete all attendance history?')) return;
+
+  data.attendance = {};
+
+  save();
+  renderAll();
+  toast('Attendance history cleared.');
+}
+
+function clearEverything() {
+  if (!confirm('Delete ALL students, books, payments and attendance?')) return;
+
+  data = {
+    students:[],
+    attendance:{},
+    books:[],
+    bookOrders:[]
+  };
+
+  save();
+  renderAll();
+  toast('All data deleted.');
+}
+
+// ========================================
+// RENDER ALL
+// ========================================
+
+function renderAll() {
+  renderDashboard();
+  renderAttendance();
+  renderStudents();
+  renderBooks();
+
+  $('todayLabel').textContent =
+    new Date().toLocaleDateString(undefined,{
+      day:'numeric',
+      month:'short',
+      year:'numeric'
+    });
+}
+
+// ========================================
+// INITIAL SETTINGS
+// ========================================
+
+$('reportFrom').value =
+  new Date(new Date().getFullYear(),new Date().getMonth(),1)
+    .toLocaleDateString('en-CA');
+
+$('reportTo').value = today();
+
+renderAll();
+renderReports();
+
+</script>
+
+</body>
+</html>
